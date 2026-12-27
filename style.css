@@ -691,4 +691,129 @@ body {
     width: 100%;
     justify-content: center;
   }
+
+  /* Turn Salary Elements table into clean stacked cards on phone */
+  #elementsTbody,
+  #elementsTbody tr,
+  #elementsTbody td {
+    display: block;
+    width: 100%;
+  }
+
+  .card:has(#elementsTbody) .data-table thead {
+    display: none;
+  }
+
+  .card:has(#elementsTbody) .data-table,
+  .card:has(#elementsTbody) .table-wrap {
+    overflow-x: visible;
+    border: none;
+  }
+
+  #elementsTbody tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #f8fafc;
+  }
+
+  #elementsTbody td {
+    border: none;
+    padding: 0;
+    text-align: left !important;
+  }
+
+  #elementsTbody td:nth-child(1) {
+    grid-column: 1 / -1;
+    padding-right: 36px;
+  }
+
+  #elementsTbody td:nth-child(1) .inline-input {
+    font-weight: 700;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+
+  #elementsTbody td:nth-child(2) {
+    grid-column: 1 / -1;
+  }
+
+  #elementsTbody td:nth-child(2) .inline-select {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+
+  #elementsTbody td:nth-child(3)::before {
+    content: "Expected";
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  #elementsTbody td:nth-child(4)::before {
+    content: "Actual Paid";
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  #elementsTbody td:nth-child(5)::before {
+    content: "Difference";
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  #elementsTbody td:nth-child(3),
+  #elementsTbody td:nth-child(5) {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-weight: 700;
+  }
+
+  #elementsTbody td:nth-child(4) .inline-input {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    text-align: left;
+  }
+
+  #elementsTbody td:nth-child(5) {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  #elementsTbody td:nth-child(5)::before {
+    margin-bottom: 0;
+  }
+
+  #elementsTbody td:nth-child(6) {
+    position: absolute;
+    top: 10px;
+    right: 8px;
+    width: auto;
+  }
 }
