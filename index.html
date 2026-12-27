@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salary Control</title>
+  <link rel="stylesheet" href="style.css?v=5" />
+  <script src="https://unpkg.com/dexie@3.2.4/dist/dexie.min.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <h1>Salary Control</h1>
+      <span class="subtitle">Monthly Budget, Weekly Sheet &amp; Daily Log</span>
+    </div>
+    <div class="header-controls">
+      <input type="month" id="monthSelect" value="2026-12" />
+      <button type="button" id="lockToggleBtn" class="btn lock-btn unlocked" title="Lock/Unlock editing">
+        <span id="lockIcon">&#x1F513;</span>
+        <span id="lockLabel">Unlocked</span>
+      </button>
+      <button type="button" id="exportBtn" class="btn btn-secondary">Export Backup</button>
+      <label class="btn btn-secondary file-label">
+        Import Backup
+        <input type="file" id="importInput" accept=".json" hidden />
+      </label>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="summary-grid">
+      <div class="stat-card">
+        <label for="salaryInput" class="stat-label">Monthly Salary (JOD)</label>
+        <input type="number" id="salaryInput" class="salary-input" step="0.01" min="0" value="0" />
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Expected</div>
+        <div class="stat-value" id="totalExpected">0.00 JOD</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Actual Paid</div>
+        <div class="stat-value" id="totalPaid">0.00 JOD</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Remaining (Expected)</div>
+        <div class="stat-value positive" id="restExpected">0.00 JOD</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Remaining (Actual)</div>
+        <div class="stat-value positive" id="restActual">0.00 JOD</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Categories</h2>
+        <button type="button" id="addCategoryBtn" class="btn btn-primary edit-only-btn">+ Add Category</button>
+      </div>
+      <div id="categoriesList" class="categories-list"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Salary Elements</h2>
+        <button type="button" id="addElementBtn" class="btn btn-primary edit-only-btn">+ Add Element</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Element (Click &#x1F4C5; for Weekly Sheet)</th>
+              <th>Category</th>
+              <th class="num-col">Expected (Auto)</th>
+              <th class="num-col">Actual Paid</th>
+              <th class="num-col">Difference</th>
+              <th class="col-del"></th>
+            </tr>
+          </thead>
+          <tbody id="elementsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Daily Expense Log</h2>
+        <button type="button" id="addDailyColBtn" class="btn btn-primary edit-only-btn">+ Add Column</button>
+      </div>
+      <div id="weekButtonsBar" class="week-buttons-bar"></div>
+      <div id="weeklyRollupBox" class="weekly-rollup"></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead id="dailyThead"></thead>
+          <tbody id="dailyTbody"></tbody>
+          <tfoot id="dailyTfoot"></tfoot>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="weeklyModal" class="modal hidden">
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <h3 id="weeklyModalTitle">Weekly Sheet</h3>
+        <button type="button" class="close-btn" data-close="weeklyModal">&times;</button>
+      </div>
+      <p class="hint">Rename sub-elements directly in the top row, or add new columns. Changes save automatically.</p>
+      <div class="sub-add-bar">
+        <input type="text" id="newSubItemInput" placeholder="New sub-element (e.g. Bus, Snacks)" />
+        <button type="button" id="addSubItemBtn" class="btn btn-primary">+ Add Sub-Element</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead id="flexThead"></thead>
+          <tbody id="flexTbody"></tbody>
+          <tfoot id="flexTfoot"></tfoot>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <div class="grand-total">Grand Total: <strong id="flexGrandTotal">0.00</strong> JOD</div>
+        <button type="button" class="btn btn-secondary" data-close="weeklyModal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dailyColModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="dailyColModalTitle">Add Daily Log Column</h3>
+        <button type="button" class="close-btn" data-close="dailyColModal">&times;</button>
+      </div>
+      <form id="dailyColForm" class="modal-form">
+        <input type="hidden" id="editingColId" />
+        <div class="form-group">
+          <label for="colElementSelect">Element</label>
+          <select id="colElementSelect" required></select>
+        </div>
+        <div class="form-group" id="colSubItemGroup">
+          <label for="colSubItemSelect">Sub-Element</label>
+          <select id="colSubItemSelect"></select>
+        </div>
+        <p id="colErrorMsg" class="error-msg hidden"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="dailyColModal">Cancel</button>
+          <button type="submit" id="dailyColSubmitBtn" class="btn btn-primary">Add Column</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="db.js?v=5"></script>
+  <script src="app.js?v=5"></script>
+</body>
+</html>
