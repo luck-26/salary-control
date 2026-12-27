@@ -539,3 +539,156 @@ body {
   gap: 10px;
   margin-top: 16px;
 }
+
+/* =========================================
+   Mobile / Phone Layout (<= 768px)
+   ========================================= */
+@media (max-width: 768px) {
+  .app-header {
+    padding: 12px 14px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .brand h1 {
+    font-size: 1.2rem;
+  }
+
+  .header-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .header-controls input[type="month"],
+  .header-controls .btn,
+  .header-controls .file-label {
+    width: 100%;
+    justify-content: center;
+    padding: 10px 8px;
+    font-size: 0.85rem;
+  }
+
+  .container {
+    margin: 14px auto;
+    padding: 0 10px 32px;
+    gap: 14px;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .summary-grid .stat-card:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .stat-card {
+    padding: 12px;
+  }
+
+  .stat-value {
+    font-size: 1.1rem;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  .card-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .card-header .btn {
+    padding: 8px 12px;
+    font-size: 0.84rem;
+  }
+
+  /* Smooth sideways scroll for wide tables on phones */
+  .table-wrap {
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -4px;
+    padding: 0 4px;
+  }
+
+  .data-table {
+    font-size: 0.85rem;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 6px 8px;
+  }
+
+  /* Prevent iOS Safari auto-zoom on inputs & improve touch targets */
+  input[type="text"],
+  input[type="number"],
+  input[type="month"],
+  select,
+  .inline-input,
+  .inline-select,
+  .salary-input,
+  .sub-name-input {
+    font-size: 16px !important;
+  }
+
+  .icon-del,
+  .icon-edit-col,
+  .icon-btn {
+    padding: 6px 8px;
+    font-size: 1.1rem;
+  }
+
+  .week-buttons-bar {
+    gap: 6px;
+  }
+
+  .week-btn {
+    flex: 1 1 calc(33.33% - 6px);
+    padding: 6px 4px;
+    font-size: 0.8rem;
+  }
+
+  .weekly-rollup {
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.85rem;
+  }
+
+  /* Full-width friendly modals */
+  .modal {
+    padding: 8px;
+    align-items: flex-end;
+  }
+
+  .modal-content,
+  .modal-lg {
+    max-width: 100%;
+    max-height: 92vh;
+    padding: 16px;
+    border-radius: 14px 14px 8px 8px;
+  }
+
+  .sub-add-bar {
+    flex-direction: column;
+  }
+
+  .sub-add-bar .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .modal-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .modal-footer .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
