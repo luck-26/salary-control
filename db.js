@@ -1,4 +1,4 @@
-// db.js — Dexie.js IndexedDB setup for Salary Control (v5: starts completely empty)
+// db.js — Dexie.js IndexedDB setup for Salary Control (v9: empty by default, schema v2)
 const db = new Dexie("SalaryControlDB");
 
 db.version(2).stores({
@@ -10,11 +10,12 @@ db.version(2).stores({
   dailyEntries: "++id, monthId, date, columnId"
 });
 
+// Intentionally starts completely empty per user preference.
 async function seedIfEmpty() {
-  // Default is completely empty — no sample categories, elements, or columns are auto-added.
-  // Only ensure the current month record exists with 0 income so the UI renders cleanly.
-  const monthCount = await db.months.count();
-  if (monthCount === 0) {
-    await db.months.put({ id: "2026-12", income: 0, currency: "JOD" });
+  const defaultMonth = "2026-12";
+  const savedCurrency = localStorage.getItem("sc_currency") || "JOD";
+  const existing = await db.months.get(defaultMonth);
+  if (!existing) {
+    await db.months.put({ id: defaultMonth, income: 0, currency: savedCurrency });
   }
 }

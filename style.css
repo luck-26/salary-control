@@ -52,18 +52,39 @@ body {
   gap: 8px;
 }
 
-.header-controls input[type="month"] {
+.header-controls input[type="month"],
+.currency-select {
   padding: 8px 10px;
   border: 1px solid var(--border);
   border-radius: 6px;
   font-size: 0.9rem;
   color: var(--text);
   background: var(--surface);
+  font-weight: 600;
+}
+
+.privacy-banner {
+  max-width: 1200px;
+  margin: 14px auto 0;
+  padding: 10px 16px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  color: #1e3a8a;
+  font-size: 0.86rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.privacy-banner.hidden {
+  display: none;
 }
 
 .container {
   max-width: 1200px;
-  margin: 24px auto;
+  margin: 20px auto;
   padding: 0 16px 40px;
   display: flex;
   flex-direction: column;
@@ -309,6 +330,14 @@ body {
   min-width: 160px;
 }
 
+.col-header-label {
+  flex: 1 1 auto;
+  color: #0f172a;
+  font-weight: 700;
+  text-transform: none;
+  font-size: 0.85rem;
+}
+
 .sub-name-input {
   flex: 1 1 auto;
   min-width: 100px;
@@ -432,10 +461,34 @@ body {
   font-weight: 700;
 }
 
+.empty-hint {
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-style: italic;
+}
+
+.app-footer {
+  text-align: center;
+  padding: 16px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.link-btn {
+  border: none;
+  background: none;
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  font-size: inherit;
+}
+
+/* Modals */
 .modal {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.5);
+  background: rgba(15, 23, 42, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -452,10 +505,10 @@ body {
   border-radius: var(--radius);
   padding: 20px;
   width: 100%;
-  max-width: 460px;
-  max-height: 90vh;
+  max-width: 480px;
+  max-height: 92vh;
   overflow-y: auto;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.18);
 }
 
 .modal-lg {
@@ -465,16 +518,119 @@ body {
 .modal-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 10px;
+  gap: 12px;
 }
 
 .close-btn {
   border: none;
   background: transparent;
   font-size: 1.5rem;
+  line-height: 1;
   cursor: pointer;
   color: var(--muted);
+}
+
+/* Illustrated Step-by-Step Tutorial Modal */
+.tutorial-modal-content {
+  max-width: 520px;
+}
+
+.tut-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+  background: #dbeafe;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+}
+
+.tut-dots {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.tut-dot {
+  height: 5px;
+  flex: 1;
+  border-radius: 999px;
+  background: var(--border);
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.tut-dot.active {
+  background: var(--primary);
+}
+
+.tut-slide.hidden {
+  display: none;
+}
+
+.tut-visual {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.tut-visual svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.tut-desc {
+  font-size: 0.93rem;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.tut-example {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  color: #334155;
+}
+
+.tut-example code {
+  background: #e2e8f0;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  color: #0f172a;
+}
+
+.tut-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.tut-checkbox {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.tut-nav-btns {
+  display: flex;
+  gap: 8px;
 }
 
 .hint {
@@ -562,12 +718,18 @@ body {
   }
 
   .header-controls input[type="month"],
+  .header-controls .currency-select,
   .header-controls .btn,
   .header-controls .file-label {
     width: 100%;
     justify-content: center;
     padding: 10px 8px;
     font-size: 0.85rem;
+  }
+
+  .privacy-banner {
+    margin: 10px 10px 0;
+    font-size: 0.82rem;
   }
 
   .container {
@@ -607,7 +769,6 @@ body {
     font-size: 0.84rem;
   }
 
-  /* Smooth sideways scroll for wide tables on phones */
   .table-wrap {
     -webkit-overflow-scrolling: touch;
     margin: 0 -4px;
@@ -623,7 +784,6 @@ body {
     padding: 6px 8px;
   }
 
-  /* Prevent iOS Safari auto-zoom on inputs & improve touch targets */
   input[type="text"],
   input[type="number"],
   input[type="month"],
@@ -658,18 +818,32 @@ body {
     font-size: 0.85rem;
   }
 
-  /* Full-width friendly modals */
   .modal {
     padding: 8px;
     align-items: flex-end;
   }
 
   .modal-content,
-  .modal-lg {
+  .modal-lg,
+  .tutorial-modal-content {
     max-width: 100%;
     max-height: 92vh;
     padding: 16px;
     border-radius: 14px 14px 8px 8px;
+  }
+
+  .tut-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tut-nav-btns {
+    width: 100%;
+  }
+
+  .tut-nav-btns .btn {
+    flex: 1;
+    justify-content: center;
   }
 
   .sub-add-bar {

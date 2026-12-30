@@ -3,8 +3,47 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Salary Control</title>
-  <link rel="stylesheet" href="style.css?v=7" />
+  <title>Salary Control — Free Local-First Salary Management &amp; Budget Tracker</title>
+  <meta name="description" content="Salary Control (salary.com.de) is a free, private, local-first web app for monthly salary management, weekly budget planning, and daily expense logging. No bank linking, no account required." />
+  <meta name="keywords" content="salary control, salary management, monthly budget tracker, weekly budget planner, daily expense log, local-first finance app, private budget app, no bank linking" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://salary.com.de/" />
+
+  <!-- Open Graph (for link previews & AI scrapers) -->
+  <meta property="og:title" content="Salary Control — Free Salary Management &amp; Budget Tracker" />
+  <meta property="og:description" content="Organize your monthly salary, split expenses into weekly sub-elements, and log daily spending privately in your browser. Zero server uploads." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://salary.com.de/" />
+
+  <!-- Structured Data for Google & AI Models -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Salary Control",
+    "alternateName": "Salary Control App",
+    "url": "https://salary.com.de/",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web Browser (Desktop & Mobile)",
+    "description": "A free, local-first web application for monthly salary control, salary management, weekly budget sheets, and daily expense logging with zero server uploads and no bank account linking.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "Monthly salary management and remaining balance tracking",
+      "Custom color-coded spending categories",
+      "Weekly budget breakdown with sub-elements",
+      "Daily expense log with automatic actual-paid syncing",
+      "Multi-currency support (JOD, USD, EUR, GBP, SAR, AED, etc.)",
+      "100% local IndexedDB storage with JSON backup export and import",
+      "No sign-up and no bank linking required"
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="style.css?v=10" />
   <script src="https://unpkg.com/dexie@3.2.4/dist/dexie.min.js"></script>
 </head>
 <body>
@@ -15,10 +54,25 @@
     </div>
     <div class="header-controls">
       <input type="month" id="monthSelect" value="2026-12" />
+      <select id="currencySelect" class="currency-select" title="Select currency">
+        <option value="JOD">JOD</option>
+        <option value="USD">USD</option>
+        <option value="EUR">EUR</option>
+        <option value="GBP">GBP</option>
+        <option value="SAR">SAR</option>
+        <option value="AED">AED</option>
+        <option value="EGP">EGP</option>
+        <option value="KWD">KWD</option>
+        <option value="QAR">QAR</option>
+        <option value="TRY">TRY</option>
+        <option value="CAD">CAD</option>
+        <option value="AUD">AUD</option>
+      </select>
       <button type="button" id="lockToggleBtn" class="btn lock-btn unlocked" title="Lock/Unlock editing">
         <span id="lockIcon">&#x1F513;</span>
         <span id="lockLabel">Unlocked</span>
       </button>
+      <button type="button" id="helpBtn" class="btn btn-secondary" title="How to use Salary Control">? Help</button>
       <button type="button" id="exportBtn" class="btn btn-secondary">Export Backup</button>
       <label class="btn btn-secondary file-label">
         Import Backup
@@ -27,10 +81,16 @@
     </div>
   </header>
 
+  <div id="privacyBanner" class="privacy-banner">
+    <span>&#x1F512; <strong>Private by design:</strong> All your budget data is saved <strong>only on this device</strong>. Nothing is uploaded to any server. Use <strong>Export Backup</strong> to save a copy or move to another device.</span>
+    <button type="button" id="dismissPrivacyBtn" class="close-btn" aria-label="Dismiss">&times;</button>
+  </div>
+
   <main class="container">
+    <!-- Summary Cards -->
     <section class="summary-grid">
       <div class="stat-card">
-        <label for="salaryInput" class="stat-label">Monthly Salary (JOD)</label>
+        <label for="salaryInput" class="stat-label" id="salaryLabel">Monthly Salary (JOD)</label>
         <input type="number" id="salaryInput" class="salary-input" step="0.01" min="0" value="0" />
       </div>
       <div class="stat-card">
@@ -51,6 +111,7 @@
       </div>
     </section>
 
+    <!-- Categories -->
     <section class="card">
       <div class="card-header">
         <h2>Categories</h2>
@@ -59,6 +120,7 @@
       <div id="categoriesList" class="categories-list"></div>
     </section>
 
+    <!-- Elements Table -->
     <section class="card">
       <div class="card-header">
         <h2>Salary Elements</h2>
@@ -81,6 +143,7 @@
       </div>
     </section>
 
+    <!-- Daily Log -->
     <section class="card">
       <div class="card-header">
         <h2>Daily Expense Log</h2>
@@ -98,6 +161,227 @@
     </section>
   </main>
 
+  <section class="seo-about card" style="max-width: 1200px; margin: 0 auto 20px;">
+    <h2 style="font-size: 1.05rem; margin-bottom: 8px;">About Salary Control — Private Monthly Salary Management</h2>
+    <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 10px;">
+      <strong>Salary Control</strong> is a free, browser-based <strong>salary management tool</strong> designed for people who want simple, manual budget tracking without connecting a bank account or creating an account.
+    </p>
+    <ul style="font-size: 0.88rem; color: var(--text); padding-left: 20px; display: grid; gap: 4px;">
+      <li><strong>Monthly Salary Control:</strong> Set your monthly income in JOD, USD, EUR, SAR, or other currencies and see expected vs. actual remaining balance automatically.</li>
+      <li><strong>Weekly Budget Sheets:</strong> Split any budget element (like Transport or Groceries) into weekly sub-elements to plan ahead.</li>
+      <li><strong>Daily Expense Log:</strong> Track daily spending by week and let the app automatically calculate your total paid and saved amounts.</li>
+      <li><strong>100% Private &amp; Local-First:</strong> All data stays inside your browser's local database on your device, with one-click JSON backup export and import.</li>
+    </ul>
+  </section>
+
+  <footer class="app-footer">
+    &#x1F4BE; Your data is stored locally in your browser on this device. &middot;
+    <button type="button" id="footerHelpBtn" class="link-btn">How to use</button>
+  </footer>
+
+  <!-- Interactive Illustrated Quick Start Tutorial Modal -->
+  <div id="tutorialModal" class="modal hidden">
+    <div class="modal-content tutorial-modal-content">
+      <div class="modal-header">
+        <div>
+          <span class="tut-badge" id="tutStepBadge">Step 1 of 5</span>
+          <h3 id="tutStepTitle">Set Your Currency &amp; Monthly Salary</h3>
+        </div>
+        <button type="button" class="close-btn" data-close="tutorialModal">&times;</button>
+      </div>
+
+      <div class="tut-dots" id="tutDots"></div>
+
+      <div class="tut-slide-wrap" id="tutSlideWrap">
+        <!-- Slide 1: Currency & Salary -->
+        <div class="tut-slide" data-step="0">
+          <div class="tut-visual">
+            <svg viewBox="0 0 420 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Example of setting currency and monthly salary">
+              <rect x="0" y="0" width="420" height="140" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+              <!-- Mini header bar -->
+              <rect x="14" y="14" width="392" height="36" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="26" y="36" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Salary Control</text>
+              <rect x="195" y="21" width="90" height="22" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
+              <text x="214" y="35" font-family="system-ui, sans-serif" font-size="10" fill="#334155">2026-12</text>
+              <rect x="293" y="21" width="58" height="22" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+              <text x="307" y="35" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#1d4ed8">JOD &#x25BE;</text>
+              <rect x="358" y="21" width="40" height="22" rx="4" fill="#dcfce7" stroke="#86efac"/>
+              <text x="369" y="35" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#166534">Open</text>
+              <!-- Mini salary cards -->
+              <rect x="14" y="64" width="128" height="60" rx="8" fill="#ffffff" stroke="#0f4c81" stroke-width="2"/>
+              <text x="24" y="82" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#64748b">MONTHLY SALARY (JOD)</text>
+              <rect x="24" y="90" width="108" height="24" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+              <text x="32" y="107" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#0f172a">850.00</text>
+              <rect x="152" y="64" width="122" height="60" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+              <text x="162" y="82" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#64748b">TOTAL EXPECTED</text>
+              <text x="162" y="108" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#0f172a">620.00 JOD</text>
+              <rect x="284" y="64" width="122" height="60" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+              <text x="294" y="82" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#64748b">REMAINING</text>
+              <text x="294" y="108" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#15803d">230.00 JOD</text>
+            </svg>
+          </div>
+          <p class="tut-desc">Start at the top of the app: pick your <strong>month</strong>, choose your <strong>currency</strong> (JOD, USD, EUR, SAR, etc.), and type your <strong>Monthly Salary</strong> in the first card. All totals update automatically.</p>
+          <div class="tut-example"><strong>Example:</strong> Set currency to <code>JOD</code> and Monthly Salary to <code>850.00</code>.</div>
+        </div>
+
+        <!-- Slide 2: Categories & Elements -->
+        <div class="tut-slide hidden" data-step="1">
+          <div class="tut-visual">
+            <svg viewBox="0 0 420 148" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Example of categories and salary elements">
+              <rect x="0" y="0" width="420" height="148" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+              <!-- Categories chips -->
+              <text x="16" y="25" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#0f172a">CATEGORIES</text>
+              <rect x="16" y="34" width="76" height="24" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+              <circle cx="30" cy="46" r="6" fill="#0f4c81"/>
+              <text x="41" y="50" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#0f172a">Needs</text>
+              <rect x="100" y="34" width="76" height="24" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+              <circle cx="114" cy="46" r="6" fill="#d97706"/>
+              <text x="125" y="50" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#0f172a">Wants</text>
+              <rect x="184" y="34" width="84" height="24" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+              <circle cx="198" cy="46" r="6" fill="#15803d"/>
+              <text x="209" y="50" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#0f172a">Savings</text>
+              <!-- Elements table rows -->
+              <text x="16" y="78" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#0f172a">SALARY ELEMENTS</text>
+              <rect x="16" y="86" width="388" height="24" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+              <rect x="22" y="90" width="16" height="16" rx="3" fill="#e2e8f0"/>
+              <text x="26" y="102" font-family="system-ui, sans-serif" font-size="9">&#x1F4C5;</text>
+              <text x="44" y="102" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#0f172a">Transport</text>
+              <rect x="172" y="90" width="66" height="16" rx="3" fill="#f1f5f9"/>
+              <rect x="172" y="90" width="4" height="16" rx="1" fill="#0f4c81"/>
+              <text x="182" y="101" font-family="system-ui, sans-serif" font-size="9" fill="#0f172a">Needs</text>
+              <text x="275" y="102" font-family="system-ui, sans-serif" font-size="10" fill="#0f172a">80.00</text>
+              <text x="335" y="102" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#15803d">+20.00</text>
+
+              <rect x="16" y="114" width="388" height="24" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+              <rect x="22" y="118" width="16" height="16" rx="3" fill="#e2e8f0"/>
+              <text x="26" y="130" font-family="system-ui, sans-serif" font-size="9">&#x1F4C5;</text>
+              <text x="44" y="130" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#0f172a">Coffee &amp; Food</text>
+              <rect x="172" y="118" width="66" height="16" rx="3" fill="#f1f5f9"/>
+              <rect x="172" y="118" width="4" height="16" rx="1" fill="#d97706"/>
+              <text x="182" y="129" font-family="system-ui, sans-serif" font-size="9" fill="#0f172a">Wants</text>
+              <text x="275" y="130" font-family="system-ui, sans-serif" font-size="10" fill="#0f172a">60.00</text>
+              <text x="335" y="130" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#dc2626">-5.00</text>
+            </svg>
+          </div>
+          <p class="tut-desc">Click <strong>+ Add Category</strong> to group spending with custom colors. Then click <strong>+ Add Element</strong> to list each budget item (Rent, Transport, Food) and assign its category.</p>
+          <div class="tut-example"><strong>Example:</strong> Categories <code>Needs</code>, <code>Wants</code>, <code>Savings</code> &rarr; Element <code>Transport</code> under <code>Needs</code>.</div>
+        </div>
+
+        <!-- Slide 3: Weekly Sheet -->
+        <div class="tut-slide hidden" data-step="2">
+          <div class="tut-visual">
+            <svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Example of the weekly sheet modal with sub-elements">
+              <rect x="0" y="0" width="420" height="150" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+              <rect x="14" y="12" width="392" height="126" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="26" y="32" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Transport &#x2014; Weekly Sheet</text>
+              <!-- Add sub-element bar -->
+              <rect x="26" y="40" width="250" height="22" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+              <text x="34" y="54" font-family="system-ui, sans-serif" font-size="9" fill="#64748b">New sub-element (e.g. Bus, Uber)</text>
+              <rect x="282" y="40" width="110" height="22" rx="4" fill="#0f4c81"/>
+              <text x="295" y="54" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#ffffff">+ Add Sub-Element</text>
+              <!-- Mini grid -->
+              <rect x="26" y="69" width="366" height="20" fill="#f1f5f9" stroke="#e2e8f0"/>
+              <text x="34" y="82" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#0f172a">Week</text>
+              <text x="120" y="82" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#0f172a">Bus</text>
+              <text x="215" y="82" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#0f172a">Uber</text>
+              <text x="310" y="82" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#0f172a">Week Total</text>
+
+              <rect x="26" y="89" width="366" height="20" fill="#ffffff" stroke="#e2e8f0"/>
+              <text x="34" y="102" font-family="system-ui, sans-serif" font-size="9" fill="#334155">Week 1</text>
+              <text x="120" y="102" font-family="system-ui, sans-serif" font-size="9" fill="#0f172a">10.00</text>
+              <text x="215" y="102" font-family="system-ui, sans-serif" font-size="9" fill="#0f172a">15.00</text>
+              <text x="310" y="102" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#0f172a">25.00</text>
+
+              <rect x="26" y="109" width="366" height="20" fill="#f8fafc" stroke="#e2e8f0"/>
+              <text x="34" y="122" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#0f172a">Grand Total</text>
+              <text x="310" y="122" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#0f4c81">80.00 JOD</text>
+            </svg>
+          </div>
+          <p class="tut-desc">Click the <strong>&#x1F4C5; icon</strong> next to any element to open its <strong>Weekly Sheet</strong>. Split it into sub-elements (like <em>Bus</em> and <em>Uber</em>) and fill in each week's expected budget. The <strong>Expected</strong> column updates automatically.</p>
+          <div class="tut-example"><strong>Example:</strong> <code>Bus (10/wk)</code> + <code>Uber (15/wk)</code> = <code>25.00</code> Week Total &rarr; auto-fills your element total.</div>
+        </div>
+
+        <!-- Slide 4: Daily Expense Log -->
+        <div class="tut-slide hidden" data-step="3">
+          <div class="tut-visual">
+            <svg viewBox="0 0 420 148" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Example of the daily expense log table">
+              <rect x="0" y="0" width="420" height="148" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+              <!-- Week pills -->
+              <rect x="16" y="14" width="60" height="24" rx="5" fill="#0f4c81"/>
+              <text x="27" y="29" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#ffffff">Week 1</text>
+              <rect x="82" y="14" width="60" height="24" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="93" y="29" font-family="system-ui, sans-serif" font-size="9" fill="#334155">Week 2</text>
+              <rect x="292" y="14" width="112" height="24" rx="5" fill="#0f4c81"/>
+              <text x="313" y="29" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#ffffff">+ Add Column</text>
+              <!-- Rollup bar -->
+              <rect x="16" y="46" width="388" height="22" rx="5" fill="#eff6ff" stroke="#bfdbfe"/>
+              <text x="26" y="60" font-family="system-ui, sans-serif" font-size="9" font-weight="600" fill="#1e3a8a">Expected: 25.00</text>
+              <text x="150" y="60" font-family="system-ui, sans-serif" font-size="9" font-weight="600" fill="#1e3a8a">Spent: 12.50</text>
+              <text x="265" y="60" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#15803d">Saved: 12.50 JOD</text>
+              <!-- Table -->
+              <rect x="16" y="76" width="388" height="20" fill="#f1f5f9" stroke="#cbd5e1"/>
+              <text x="26" y="89" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#0f172a">Day</text>
+              <text x="120" y="89" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#0f172a">Bus &#x270E; &times;</text>
+              <text x="220" y="89" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#0f172a">Uber &#x270E; &times;</text>
+              <text x="320" y="89" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#0f172a">Day Total</text>
+
+              <rect x="16" y="96" width="388" height="20" fill="#ffffff" stroke="#e2e8f0"/>
+              <text x="26" y="109" font-family="system-ui, sans-serif" font-size="9" fill="#334155">Sun 01/12</text>
+              <text x="120" y="109" font-family="system-ui, sans-serif" font-size="9" fill="#0f172a">2.50</text>
+              <text x="220" y="109" font-family="system-ui, sans-serif" font-size="9" fill="#0f172a">5.00</text>
+              <text x="320" y="109" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#0f172a">7.50</text>
+
+              <rect x="16" y="116" width="388" height="20" fill="#ffffff" stroke="#e2e8f0"/>
+              <text x="26" y="129" font-family="system-ui, sans-serif" font-size="9" fill="#334155">Mon 02/12</text>
+              <text x="120" y="129" font-family="system-ui, sans-serif" font-size="9" fill="#0f172a">5.00</text>
+              <text x="220" y="129" font-family="system-ui, sans-serif" font-size="9" fill="#94a3b8">0.00</text>
+              <text x="320" y="129" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#0f172a">5.00</text>
+            </svg>
+          </div>
+          <p class="tut-desc">In the <strong>Daily Expense Log</strong>, click <strong>+ Add Column</strong> to track daily spending for any element or sub-element. Every number you enter automatically updates <strong>Actual Paid</strong> and <strong>Saved / On Hand</strong>.</p>
+          <div class="tut-example"><strong>Tip:</strong> Use the <code>&#x270E;</code> button to change a column's element or <code>&#x1F512;</code> Lock button in the header to prevent accidental edits.</div>
+        </div>
+
+        <!-- Slide 5: Privacy & Export Backup -->
+        <div class="tut-slide hidden" data-step="4">
+          <div class="tut-visual">
+            <svg viewBox="0 0 420 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Example of local device privacy and JSON backup export">
+              <rect x="0" y="0" width="420" height="140" rx="10" fill="#eff6ff" stroke="#bfdbfe"/>
+              <!-- Device box -->
+              <rect x="34" y="28" width="110" height="84" rx="10" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+              <text x="64" y="58" font-family="system-ui, sans-serif" font-size="24">&#x1F4F1;</text>
+              <text x="48" y="82" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#1e3a8a">Your Device</text>
+              <text x="46" y="96" font-family="system-ui, sans-serif" font-size="9" fill="#475569">100% Local DB</text>
+              <!-- Arrow -->
+              <line x1="154" y1="70" x2="254" y2="70" stroke="#0f4c81" stroke-width="2.5" stroke-dasharray="5,4"/>
+              <polygon points="254,64 266,70 254,76" fill="#0f4c81"/>
+              <rect x="172" y="45" width="76" height="18" rx="4" fill="#dbeafe"/>
+              <text x="178" y="57" font-family="system-ui, sans-serif" font-size="8.5" font-weight="700" fill="#1e40af">Export Backup</text>
+              <!-- JSON file box -->
+              <rect x="276" y="28" width="110" height="84" rx="10" fill="#ffffff" stroke="#15803d" stroke-width="2"/>
+              <text x="315" y="58" font-family="system-ui, sans-serif" font-size="24">&#x1F4BE;</text>
+              <text x="292" y="82" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#166534">backup.json</text>
+              <text x="294" y="96" font-family="system-ui, sans-serif" font-size="9" fill="#475569">Safe to restore</text>
+            </svg>
+          </div>
+          <p class="tut-desc">All your budget data is stored <strong>only on this device</strong> inside your browser—nothing is sent to any server. Click <strong>Export Backup</strong> regularly to save a <code>.json</code> file you can restore anytime or import on another device.</p>
+          <div class="tut-example"><strong>Saved file:</strong> <code>salary-control-backup-2026-12-30.json</code> (restore with <strong>Import Backup</strong>).</div>
+        </div>
+      </div>
+
+      <div class="tut-footer">
+        <label class="hint tut-checkbox">
+          <input type="checkbox" id="dontShowTutorialChk" /> Don't show on startup
+        </label>
+        <div class="tut-nav-btns">
+          <button type="button" id="tutPrevBtn" class="btn btn-secondary">Back</button>
+          <button type="button" id="tutNextBtn" class="btn btn-primary">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weekly Sheet Modal -->
   <div id="weeklyModal" class="modal hidden">
     <div class="modal-content modal-lg">
       <div class="modal-header">
@@ -117,12 +401,13 @@
         </table>
       </div>
       <div class="modal-footer">
-        <div class="grand-total">Grand Total: <strong id="flexGrandTotal">0.00</strong> JOD</div>
+        <div class="grand-total">Grand Total: <strong id="flexGrandTotal">0.00</strong> <span id="flexGrandCurrency">JOD</span></div>
         <button type="button" class="btn btn-secondary" data-close="weeklyModal">Done</button>
       </div>
     </div>
   </div>
 
+  <!-- Add / Edit Daily Column Modal -->
   <div id="dailyColModal" class="modal hidden">
     <div class="modal-content">
       <div class="modal-header">
@@ -148,7 +433,7 @@
     </div>
   </div>
 
-  <script src="db.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="db.js?v=10"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

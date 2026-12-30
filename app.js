@@ -1,8 +1,18 @@
-// app.js — Salary Control v6 (Fixes hRow.innerHTML += listener destruction + Weekly Sheet empty-name guard)
+// app.js — Salary Control v9 (Illustrated Step-by-Step Tutorial + Local-Device Privacy Banner + Currency Selector + Mobile-Friendly + Listener Fix)
 let currentMonth = "2026-12";
+let currentCurrency = localStorage.getItem("sc_currency") || "JOD";
 let currentWeekIndex = 1;
 let isLocked = false;
 let currentWeeklyElementId = null;
+
+const TUT_TITLES = [
+  "Set Your Currency & Monthly Salary",
+  "Create Categories & Salary Elements",
+  "Plan Weekly Sub-Elements",
+  "Log Daily Expenses",
+  "Private & Local — Back Up Your Data"
+];
+let currentTutStep = 0;
 
 const fmt = (n) => Number(n || 0).toFixed(2);
 const pad = (n) => String(n).padStart(2, "0");
@@ -47,8 +57,78 @@ document.addEventListener("DOMContentLoaded", async () => {
   currentWeekIndex = getDefaultWeekForMonth(currentMonth);
   ensureNewMonthModalExists();
   bindEvents();
+  initOnboarding();
   await renderAll();
 });
+
+function renderTutorialStep(step) {
+  currentTutStep = Math.max(0, Math.min(TUT_TITLES.length - 1, step));
+  document.getElementById("tutStepBadge").textContent = `Step ${currentTutStep + 1} of ${TUT_TITLES.length}`;
+  document.getElementById("tutStepTitle").textContent = TUT_TITLES[currentTutStep];
+
+  document.querySelectorAll(".tut-slide").forEach((el, idx) => {
+    el.classList.toggle("hidden", idx !== currentTutStep);
+  });
+
+  document.querySelectorAll(".tut-dot").forEach((dot, idx) => {
+    dot.classList.toggle("active", idx === currentTutStep);
+  });
+
+  document.getElementById("tutPrevBtn").disabled = currentTutStep === 0;
+  document.getElementById("tutNextBtn").textContent = currentTutStep === TUT_TITLES.length - 1 ? "Got it!" : "Next";
+}
+
+function initOnboarding() {
+  const banner = document.getElementById("privacyBanner");
+  if (localStorage.getItem("sc_privacy_dismissed") === "1" && banner) {
+    banner.classList.add("hidden");
+  }
+
+  // Build progress dots
+  const dotsWrap = document.getElementById("tutDots");
+  dotsWrap.innerHTML = "";
+  TUT_TITLES.forEach((title, idx) => {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = "tut-dot";
+    dot.title = `Step ${idx + 1}: ${title}`;
+    dot.addEventListener("click", () => renderTutorialStep(idx));
+    dotsWrap.appendChild(dot);
+  });
+
+  renderTutorialStep(0);
+
+  if (localStorage.getItem("sc_tutorial_done") !== "1") {
+    document.getElementById("tutorialModal").classList.remove("hidden");
+  }
+
+  document.getElementById("dismissPrivacyBtn")?.addEventListener("click", () => {
+    banner.classList.add("hidden");
+    localStorage.setItem("sc_privacy_dismissed", "1");
+  });
+
+  const openTutorial = () => {
+    renderTutorialStep(0);
+    document.getElementById("tutorialModal").classList.remove("hidden");
+  };
+  document.getElementById("helpBtn")?.addEventListener("click", openTutorial);
+  document.getElementById("footerHelpBtn")?.addEventListener("click", openTutorial);
+
+  document.getElementById("tutPrevBtn")?.addEventListener("click", () => {
+    renderTutorialStep(currentTutStep - 1);
+  });
+
+  document.getElementById("tutNextBtn")?.addEventListener("click", () => {
+    if (currentTutStep < TUT_TITLES.length - 1) {
+      renderTutorialStep(currentTutStep + 1);
+    } else {
+      if (document.getElementById("dontShowTutorialChk").checked) {
+        localStorage.setItem("sc_tutorial_done", "1");
+      }
+      document.getElementById("tutorialModal").classList.add("hidden");
+    }
+  });
+}
 
 function ensureNewMonthModalExists() {
   if (document.getElementById("newMonthModal")) return;
@@ -154,6 +234,19 @@ function bindEvents() {
     await renderAll();
   });
 
+  const curSel = document.getElementById("currencySelect");
+  curSel.value = currentCurrency;
+  curSel.addEventListener("change", async (e) => {
+    currentCurrency = e.target.value || "JOD";
+    localStorage.setItem("sc_currency", currentCurrency);
+    const monthRec = (await db.months.get(currentMonth)) || { id: currentMonth, income: 0 };
+    await db.months.put({ id: currentMonth, income: monthRec.income, currency: currentCurrency });
+    await renderSummary();
+    await renderDailySheet();
+    const flexCur = document.getElementById("flexGrandCurrency");
+    if (flexCur) flexCur.textContent = currentCurrency;
+  });
+
   document.getElementById("lockToggleBtn").addEventListener("click", () => {
     isLocked = !isLocked;
     updateLockUI();
@@ -163,7 +256,7 @@ function bindEvents() {
   document.getElementById("salaryInput").addEventListener("change", async (e) => {
     if (isLocked) return;
     const val = Math.max(0, parseFloat(e.target.value) || 0);
-    await db.months.put({ id: currentMonth, income: val, currency: "JOD" });
+    await db.months.put({ id: currentMonth, income: val, currency: currentCurrency });
     await renderSummary();
   });
 
@@ -265,6 +358,7 @@ function updateLockUI() {
   }
   document.querySelectorAll(".edit-only-btn").forEach((b) => (b.disabled = isLocked));
   document.getElementById("salaryInput").disabled = isLocked;
+  document.getElementById("currencySelect").disabled = isLocked;
 }
 
 async function renderAll() {
@@ -276,7 +370,13 @@ async function renderAll() {
 }
 
 async function renderSummary() {
-  const monthRec = (await db.months.get(currentMonth)) || { id: currentMonth, income: 0 };
+  const monthRec = (await db.months.get(currentMonth)) || { id: currentMonth, income: 0, currency: currentCurrency };
+  if (monthRec.currency) {
+    currentCurrency = monthRec.currency;
+    document.getElementById("currencySelect").value = currentCurrency;
+    localStorage.setItem("sc_currency", currentCurrency);
+  }
+  document.getElementById("salaryLabel").textContent = `Monthly Salary (${currentCurrency})`;
   document.getElementById("salaryInput").value = monthRec.income;
 
   const elements = await db.elements.where("monthId").equals(currentMonth).toArray();
@@ -286,15 +386,15 @@ async function renderSummary() {
   const restExpected = monthRec.income - totalExpected;
   const restActual = monthRec.income - totalPaid;
 
-  document.getElementById("totalExpected").textContent = `${fmt(totalExpected)} JOD`;
-  document.getElementById("totalPaid").textContent = `${fmt(totalPaid)} JOD`;
+  document.getElementById("totalExpected").textContent = `${fmt(totalExpected)} ${currentCurrency}`;
+  document.getElementById("totalPaid").textContent = `${fmt(totalPaid)} ${currentCurrency}`;
 
   const restExpEl = document.getElementById("restExpected");
-  restExpEl.textContent = `${fmt(restExpected)} JOD`;
+  restExpEl.textContent = `${fmt(restExpected)} ${currentCurrency}`;
   restExpEl.className = "stat-value " + (restExpected >= 0 ? "positive" : "negative");
 
   const restActEl = document.getElementById("restActual");
-  restActEl.textContent = `${fmt(restActual)} JOD`;
+  restActEl.textContent = `${fmt(restActual)} ${currentCurrency}`;
   restActEl.className = "stat-value " + (restActual >= 0 ? "positive" : "negative");
 }
 
@@ -488,6 +588,7 @@ async function openWeeklyModal(elementId) {
   document.getElementById("weeklyModalTitle").textContent = `${el.name} — Weekly Sheet`;
   document.getElementById("newSubItemInput").disabled = isLocked;
   document.getElementById("addSubItemBtn").disabled = isLocked;
+  document.getElementById("flexGrandCurrency").textContent = currentCurrency;
   await renderWeeklySheet();
   document.getElementById("weeklyModal").classList.remove("hidden");
 }
@@ -516,7 +617,6 @@ async function renderWeeklySheet() {
   const weeks = getMonthWeeks(currentMonth);
   let plans = await db.weeklyPlans.where("elementId").equals(currentWeeklyElementId).toArray();
 
-  // Repair any legacy blank subItem names so column headers are never empty
   for (const p of plans) {
     if (!p.subItem || !String(p.subItem).trim()) {
       await db.weeklyPlans.update(p.id, { subItem: el.name });
@@ -587,7 +687,6 @@ async function renderWeeklySheet() {
     hRow.appendChild(th);
   });
 
-  // FIXED: Use appendChild instead of innerHTML += so event listeners on nameInp stay intact!
   const thTotal = document.createElement("th");
   thTotal.textContent = "Week Total";
   hRow.appendChild(thTotal);
@@ -660,6 +759,7 @@ async function renderWeeklySheet() {
   tfoot.appendChild(fRow);
 
   document.getElementById("flexGrandTotal").textContent = fmt(grandTotal);
+  document.getElementById("flexGrandCurrency").textContent = currentCurrency;
   await db.elements.update(currentWeeklyElementId, { expectedAmount: grandTotal });
   await renderElements();
   await renderSummary();
@@ -832,7 +932,6 @@ async function renderDailySheet() {
     hRow.appendChild(th);
   });
 
-  // FIXED: Use appendChild instead of innerHTML +=
   const thDayTotal = document.createElement("th");
   thDayTotal.textContent = "Day Total";
   hRow.appendChild(thDayTotal);
@@ -911,9 +1010,9 @@ async function renderDailySheet() {
   const weekSaved = weekExpected - weekSpent;
 
   document.getElementById("weeklyRollupBox").innerHTML = `
-    <span><strong>Week ${activeWeek.weekNumber} Expected:</strong> ${fmt(weekExpected)} JOD</span>
-    <span><strong>Week ${activeWeek.weekNumber} Spent:</strong> ${fmt(weekSpent)} JOD</span>
-    <span class="${weekSaved >= 0 ? "positive" : "negative"}"><strong>Saved / On Hand:</strong> ${fmt(weekSaved)} JOD</span>
+    <span><strong>Week ${activeWeek.weekNumber} Expected:</strong> ${fmt(weekExpected)} ${currentCurrency}</span>
+    <span><strong>Week ${activeWeek.weekNumber} Spent:</strong> ${fmt(weekSpent)} ${currentCurrency}</span>
+    <span class="${weekSaved >= 0 ? "positive" : "negative"}"><strong>Saved / On Hand:</strong> ${fmt(weekSaved)} ${currentCurrency}</span>
   `;
 }
 
